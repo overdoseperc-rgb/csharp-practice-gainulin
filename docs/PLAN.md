@@ -21,8 +21,8 @@
 | КТ1 | 15 декабря | Утверждённая бронь с отметкой Mark as answer | [Готово](https://github.com/ithub-csharp-2026-autumn/practice-hub/discussions/9#discussioncomment-20387189) |
 | КТ2 | 16 декабря | Репозиторий, доступ и защита веток | [Правила активны](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/rules), у преподавателя есть доступ на запись |
 | КТ3 | 16 декабря | Одобрение преподавателя и слияние плана | [PR № 1](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/pull/1) одобрен и влит 16 декабря |
-| КТ4 | 18 декабря | Истории и архитектура в `main` | [Истории](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/pull/2) в `main`, архитектура подготовлена 16 декабря |
-| КТ5 | 21 декабря | Каркас решения в `main` и успешная проверка CI | В плане |
+| КТ4 | 18 декабря | Истории и архитектура в `main` | [Истории](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/pull/2) и [архитектура](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/pull/3) в `main` с 16 декабря |
+| КТ5 | 21 декабря | Каркас решения в `main` и успешная проверка CI | Каркас в ветке `chore/skeleton` |
 
 Сроки КТ указаны до 23:59 соответствующего дня. [Расписание практики](https://github.com/ithub-csharp-2026-autumn/practice-hub/discussions/1) · [Критерии оценки](https://github.com/ithub-csharp-2026-autumn/practice-hub/blob/main/GRADING.md)
 
@@ -57,11 +57,12 @@
 
 - [x] В `docs/ARCHITECTURE.md` описать зависимости проектов, хранение предметов и флагов, проверку графа и загрузку сохранений.
 - [x] Подготовить четыре диаграммы Mermaid. Показать компоненты, классы, последовательность действий при выборе и состояния партии.
-- [ ] Проверить отображение диаграмм на GitHub и влить PR из ветки `docs/architecture`.
+- [x] Проверить отображение четырёх диаграмм на GitHub и влить [PR № 3](https://github.com/overdoseperc-rgb/csharp-practice-gainulin/pull/3) из ветки `docs/architecture` (16 декабря).
 
 ### День 6 · 21 декабря
 
-- [ ] В отдельном PR `chore/skeleton` добавить `TextQuest.slnx`, проекты Core, App и Tests, интерфейсы и заготовки классов. Проверить CI и сделать `build-and-test` обязательной проверкой для `main`.
+- [x] В отдельной ветке `chore/skeleton` добавить `TextQuest.slnx`, проекты Core, App и Tests, интерфейсы и заготовки классов (16 декабря).
+- [ ] Проверить CI для каркаса и сделать `build-and-test` обязательной проверкой для `main`.
 - [ ] US-01. Загрузить квест из JSON. Проверить обязательные поля, уникальность идентификаторов и наличие стартовой сцены.
 - [ ] US-02. Найти ссылки на отсутствующие сцены. Обходом в ширину проверить, куда нельзя попасть со старта и откуда нет пути к финалу.
 
