@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TextQuest.App/TextQuest.App.csproj" />
+    <Project Path="src/TextQuest.Core/TextQuest.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TextQuest.Tests/TextQuest.Tests.csproj" />
+  </Folder>
+</Solution>
