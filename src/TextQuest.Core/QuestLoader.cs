@@ -59,7 +59,12 @@ public sealed class QuestLoader(ITextStorage storage)
 
         if (!scenes.ContainsKey(data.Start))
             throw new QuestFormatException($"Поле start указывает на неизвестную сцену {data.Start}.");
-        return new Quest(data, scenes);
+
+        var quest = new Quest(data, scenes);
+        var errors = GraphValidator.Validate(quest);
+        if (errors.Count > 0)
+            throw new QuestFormatException(string.Join(Environment.NewLine, errors));
+        return quest;
     }
 
     private static void CheckChoices(Scene scene)

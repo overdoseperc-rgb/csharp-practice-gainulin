@@ -1,0 +1,27 @@
+{
+  "id": "broken-graph",
+  "version": 1,
+  "title": "Проверка валидатора. Три ошибки",
+  "start": "A",
+  "hp": 70,
+  "items": [],
+  "flags": [],
+  "scenes": [
+    {
+      "id": "A",
+      "text": "Перекрёсток",
+      "choices": [
+        {"id": "go1", "text": "В переулок", "to": "B"},
+        {"id": "go2", "text": "На мост", "to": "X"},
+        {"id": "go3", "text": "Домой", "to": "C"}
+      ]
+    },
+    {"id": "B", "text": "Переулок", "choices": []},
+    {"id": "C", "text": "Дом", "ending": true, "choices": []},
+    {
+      "id": "D",
+      "text": "Парк",
+      "choices": [{"id": "back", "text": "Вернуться домой", "to": "C"}]
+    }
+  ]
+}

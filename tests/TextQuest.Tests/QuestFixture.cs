@@ -1,3 +1,4 @@
+using System.Text.Json;
 using TextQuest.Core;
 
 namespace TextQuest.Tests;
@@ -14,6 +15,31 @@ internal static class QuestFixture
           ]
         }
         """;
+
+    // null обозначает финал, пустой массив — обычную сцену без выходов.
+    public static string GraphJson(params (string Id, string[]? Targets)[] nodes) =>
+        JsonSerializer.Serialize(new
+        {
+            id = "graph",
+            version = 1,
+            title = "Тестовый маршрут",
+            start = nodes[0].Id,
+            hp = 70,
+            items = new[] { "map" },
+            flags = Array.Empty<string>(),
+            scenes = nodes.Select(node => new
+            {
+                id = node.Id,
+                text = $"Сцена {node.Id}",
+                ending = node.Targets is null,
+                choices = (node.Targets ?? []).Select((to, i) => new
+                {
+                    id = $"go{i + 1}",
+                    text = $"Войти в {to}",
+                    to
+                })
+            })
+        });
 
     public static Quest Load(string json)
     {
