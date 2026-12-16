@@ -1,0 +1,43 @@
+{
+  "id": "radio",
+  "version": 1,
+  "title": "Последний эфир",
+  "start": "hall",
+  "hp": 100,
+  "items": [],
+  "flags": [],
+  "scenes": [
+    {
+      "id": "hall",
+      "text": "В пустом здании радиостанции звонит телефон. На другом конце просят дать сигнал маяку. До отключения сети остался один эфир.",
+      "choices": [
+        {"id": "take", "text": "Забрать ключ со стойки", "to": "hall", "when": {"not": {"item": "key"}}, "effect": {"give": "key"}},
+        {"id": "open", "text": "Открыть дверь студии", "to": "studio", "when": {"all": [{"item": "key"}, {"minHp": 2}]}, "effect": {"take": "key", "hp": -1}},
+        {"id": "wire", "text": "Дёрнуть оголённый провод", "to": "hall", "effect": {"hp": -100}},
+        {"id": "leave", "text": "Уйти с радиостанции", "to": "street"}
+      ]
+    },
+    {
+      "id": "studio",
+      "text": "На пульте мигает красная лампа. В журнале дежурного записана частота маяка.",
+      "choices": [
+        {"id": "power", "text": "Запустить генератор", "to": "studio", "when": {"not": {"flag": "powerOn"}}, "effect": {"set": "powerOn"}},
+        {"id": "send", "text": "Передать сигнал", "to": "signal", "when": {"any": [{"flag": "powerOn"}, {"item": "battery"}]}},
+        {"id": "heal", "text": "Использовать аптечку", "to": "studio", "when": {"not": {"flag": "treated"}}, "effect": {"hp": 10, "set": "treated"}},
+        {"id": "quit", "text": "Покинуть студию через запасной выход", "to": "street"}
+      ]
+    },
+    {
+      "id": "signal",
+      "text": "В ответ из тумана доносятся три коротких гудка. Маяк услышал тебя.",
+      "ending": true,
+      "choices": []
+    },
+    {
+      "id": "street",
+      "text": "Дверь за спиной захлопнулась. В последний раз мигнула антенна. Эфир так и не состоялся.",
+      "ending": true,
+      "choices": []
+    }
+  ]
+}

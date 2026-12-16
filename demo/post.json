@@ -1,0 +1,24 @@
+{
+  "id": "post",
+  "version": 1,
+  "title": "Письмо на рассвете",
+  "start": "platform",
+  "hp": 1,
+  "items": ["letter"],
+  "flags": [],
+  "scenes": [
+    {
+      "id": "platform",
+      "text": "Проводник уже закрывает дверь вагона. Ещё можно успеть.",
+      "choices": [
+        {"id": "deliver", "text": "Передать письмо", "to": "train", "when": {"item": "letter"}, "effect": {"take": "letter"}}
+      ]
+    },
+    {
+      "id": "train",
+      "text": "Поезд трогается. Твоё письмо уехало первым рейсом.",
+      "ending": true,
+      "choices": []
+    }
+  ]
+}
