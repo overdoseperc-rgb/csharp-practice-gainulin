@@ -4,7 +4,11 @@ namespace TextQuest.Tests;
 
 internal sealed class MemoryStorage : ITextStorage
 {
-    public string Read(string path) => throw new NotImplementedException();
+    private readonly Dictionary<string, string> files = new();
 
-    public void Write(string path, string content) => throw new NotImplementedException();
+    public string Read(string path) => files.TryGetValue(path, out var text)
+        ? text
+        : throw new FileNotFoundException("Нет файла в памяти.", path);
+
+    public void Write(string path, string content) => files[path] = content;
 }
