@@ -36,8 +36,8 @@ internal static class ConsoleMenu
         var session = new GameSession(quest);
         while (true)
         {
-            ShowScene(session);
-            if (session.Status == GameStatus.Playing)
+            bool hasMoves = ShowScene(session);
+            if (hasMoves)
                 Console.Write("Номер действия, ");
             Console.Write("R — начать заново, Enter — к выбору файла > ");
             string? input = Console.ReadLine()?.Trim();
@@ -66,7 +66,7 @@ internal static class ConsoleMenu
         }
     }
 
-    private static void ShowScene(GameSession session)
+    private static bool ShowScene(GameSession session)
     {
         Console.WriteLine();
         Console.WriteLine($"{session.Quest.Title} · {session.Hp} HP");
@@ -74,13 +74,19 @@ internal static class ConsoleMenu
         if (session.Status == GameStatus.Completed)
         {
             Console.WriteLine("Конец истории.");
-            return;
+            return false;
         }
 
-        foreach (var choice in session.GetChoices())
+        var choices = session.GetChoices();
+        foreach (var choice in choices)
         {
-            string note = choice.Available ? "" : " [закрыто]";
+            string note = choice.Available ? "" : $" [закрыто] {choice.BlockReason}";
             Console.WriteLine($"{choice.Number}. {choice.Text}{note}");
         }
+
+        if (choices.Any(choice => choice.Available))
+            return true;
+        Console.WriteLine("Все действия закрыты. Начните заново или выберите другой файл.");
+        return false;
     }
 }

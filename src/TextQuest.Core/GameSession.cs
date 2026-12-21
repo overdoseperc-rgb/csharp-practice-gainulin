@@ -51,10 +51,14 @@ public sealed class GameSession
         SceneId = choice.To;
     }
 
-    private static string? BlockReason(Choice choice) =>
-        choice.When is null && choice.Effect is null
-            ? null
-            : "Для этого действия нужны условия или эффекты, которые пока не поддерживаются.";
+    private string? BlockReason(Choice choice)
+    {
+        if (choice.When?.BlockReason(this) is string reason)
+            return reason;
+        if (choice.Effect?.Take is string item && !items.Contains(item))
+            return $"Нужен предмет «{item}».";
+        return choice.Effect is null ? null : "Эффект этого действия пока не поддерживается.";
+    }
 }
 
 public sealed record Turn(string From, string ChoiceId, string To, int HpAfter);
