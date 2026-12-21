@@ -32,7 +32,4 @@ internal sealed record QuestData(string Id, int Version, string Title, string St
 public sealed record Scene(string Id, string Text, ImmutableArray<Choice> Choices, bool Ending = false);
 public sealed record Choice(string Id, string Text, string To, Condition? When = null, Effect? Effect = null);
 
-public sealed record Condition(string? Item = null, string? Flag = null, int? MinHp = null,
-    Condition? Not = null, ImmutableArray<Condition>? All = null, ImmutableArray<Condition>? Any = null);
-
 public sealed record Effect(string? Take = null, string? Give = null, string? Set = null, int Hp = 0);

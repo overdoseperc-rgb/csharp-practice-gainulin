@@ -77,6 +77,7 @@ public sealed class QuestLoader(ITextStorage storage)
             RequireText(choice.Id, $"{scene.Id}.choice.id");
             RequireText(choice.Text, $"{scene.Id}.{choice.Id}.text");
             RequireText(choice.To, $"{scene.Id}.{choice.Id}.to");
+            choice.When?.Validate($"{scene.Id}.{choice.Id}.when");
             if (!ids.Add(choice.Id))
                 throw new QuestFormatException($"Повтор действия {choice.Id} в сцене {scene.Id}.");
         }
