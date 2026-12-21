@@ -17,9 +17,7 @@ internal static class ConsoleMenu
 
             try
             {
-                var quest = loader.Load(path);
-                Console.WriteLine($"{quest.Title} · {quest.Hp} HP");
-                Console.WriteLine(quest.Scenes[quest.Start].Text);
+                Play(loader.Load(path));
             }
             catch (QuestFormatException ex)
             {
@@ -30,6 +28,59 @@ internal static class ConsoleMenu
             {
                 Console.WriteLine($"Не удалось открыть файл «{path}». Проверьте путь и права доступа.");
             }
+        }
+    }
+
+    private static void Play(Quest quest)
+    {
+        var session = new GameSession(quest);
+        while (true)
+        {
+            ShowScene(session);
+            if (session.Status == GameStatus.Playing)
+                Console.Write("Номер действия, ");
+            Console.Write("R — начать заново, Enter — к выбору файла > ");
+            string? input = Console.ReadLine()?.Trim();
+            if (string.IsNullOrEmpty(input))
+                return;
+            if (input.Equals("r", StringComparison.OrdinalIgnoreCase))
+            {
+                session = new GameSession(quest);
+                continue;
+            }
+
+            if (!int.TryParse(input, out int number))
+            {
+                Console.WriteLine("Введите целый номер из меню.");
+                continue;
+            }
+
+            try
+            {
+                session.Choose(number);
+            }
+            catch (ChoiceException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+    }
+
+    private static void ShowScene(GameSession session)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"{session.Quest.Title} · {session.Hp} HP");
+        Console.WriteLine(session.CurrentScene.Text);
+        if (session.Status == GameStatus.Completed)
+        {
+            Console.WriteLine("Конец истории.");
+            return;
+        }
+
+        foreach (var choice in session.GetChoices())
+        {
+            string note = choice.Available ? "" : " [закрыто]";
+            Console.WriteLine($"{choice.Number}. {choice.Text}{note}");
         }
     }
 }
