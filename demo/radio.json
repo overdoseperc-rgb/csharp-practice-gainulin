@@ -11,8 +11,8 @@
       "id": "hall",
       "text": "В пустом здании радиостанции звонит телефон. На другом конце просят дать сигнал маяку. До отключения сети остался один эфир.",
       "choices": [
-        {"id": "take", "text": "Забрать ключ со стойки", "to": "hall", "when": {"not": {"item": "key"}}, "effect": {"give": "key"}},
-        {"id": "open", "text": "Открыть дверь студии", "to": "studio", "when": {"all": [{"item": "key"}, {"minHp": 2}]}, "effect": {"take": "key", "hp": -1}},
+        {"id": "take", "text": "Забрать ключ со стойки", "to": "hall", "lockedText": "Ключ уже у тебя.", "when": {"not": {"item": "key"}}, "effect": {"give": "key"}},
+        {"id": "open", "text": "Открыть дверь студии", "to": "studio", "lockedText": "Нужны ключ и хотя бы 2 HP.", "when": {"all": [{"item": "key"}, {"minHp": 2}]}, "effect": {"take": "key", "hp": -1}},
         {"id": "wire", "text": "Дёрнуть оголённый провод", "to": "hall", "effect": {"hp": -100}},
         {"id": "leave", "text": "Уйти с радиостанции", "to": "street"}
       ]
@@ -21,9 +21,9 @@
       "id": "studio",
       "text": "На пульте мигает красная лампа. В журнале дежурного записана частота маяка.",
       "choices": [
-        {"id": "power", "text": "Запустить генератор", "to": "studio", "when": {"not": {"flag": "powerOn"}}, "effect": {"set": "powerOn"}},
-        {"id": "send", "text": "Передать сигнал", "to": "signal", "when": {"any": [{"flag": "powerOn"}, {"item": "battery"}]}},
-        {"id": "heal", "text": "Использовать аптечку", "to": "studio", "when": {"not": {"flag": "treated"}}, "effect": {"hp": 10, "set": "treated"}},
+        {"id": "power", "text": "Запустить генератор", "to": "studio", "lockedText": "Генератор уже работает.", "when": {"not": {"flag": "powerOn"}}, "effect": {"set": "powerOn"}},
+        {"id": "send", "text": "Передать сигнал", "to": "signal", "lockedText": "Передатчик без питания. Включи генератор.", "when": {"any": [{"flag": "powerOn"}, {"item": "battery"}]}},
+        {"id": "heal", "text": "Использовать аптечку", "to": "studio", "lockedText": "Аптечка уже использована.", "when": {"not": {"flag": "treated"}}, "effect": {"hp": 10, "set": "treated"}},
         {"id": "quit", "text": "Покинуть студию через запасной выход", "to": "street"}
       ]
     },

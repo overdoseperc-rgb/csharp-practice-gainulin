@@ -52,7 +52,7 @@ public class ConditionScenarios
         var error = Assert.Throws<ChoiceException>(() => session.Choose(2));
 
         Assert.Equal((2, "open", false), (door.Number, door.Id, door.Available));
-        Assert.Contains("key", error.Message);
+        Assert.Contains("ключ", error.Message);
         Assert.Equal(door.BlockReason, error.Message);
         Assert.Equal("hall", session.SceneId);
         Assert.Equal(100, session.Hp);

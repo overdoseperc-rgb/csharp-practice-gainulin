@@ -77,10 +77,24 @@ public sealed class QuestLoader(ITextStorage storage)
             RequireText(choice.Id, $"{scene.Id}.choice.id");
             RequireText(choice.Text, $"{scene.Id}.{choice.Id}.text");
             RequireText(choice.To, $"{scene.Id}.{choice.Id}.to");
+            if (choice.LockedText is not null)
+                RequireText(choice.LockedText, $"{scene.Id}.{choice.Id}.lockedText");
             choice.When?.Validate($"{scene.Id}.{choice.Id}.when");
+            if (choice.Effect is { } effect)
+                CheckEffect(effect, $"{scene.Id}.{choice.Id}.effect");
             if (!ids.Add(choice.Id))
                 throw new QuestFormatException($"Повтор действия {choice.Id} в сцене {scene.Id}.");
         }
+    }
+
+    private static void CheckEffect(Effect effect, string path)
+    {
+        if (effect.Take is not null)
+            RequireText(effect.Take, $"{path}.take");
+        if (effect.Give is not null)
+            RequireText(effect.Give, $"{path}.give");
+        if (effect.Set is not null)
+            RequireText(effect.Set, $"{path}.set");
     }
 
     private static void CheckNames(IEnumerable<string> names, string field)
