@@ -39,10 +39,16 @@ internal static class ConsoleMenu
             bool hasMoves = ShowScene(session);
             if (hasMoves)
                 Console.Write("Номер действия, ");
-            Console.Write("R — начать заново, Enter — к выбору файла > ");
+            Console.Write("H — журнал, R — начать заново, Enter — к выбору файла > ");
             string? input = Console.ReadLine()?.Trim();
             if (string.IsNullOrEmpty(input))
                 return;
+            if (input.Equals("h", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowHistory(session);
+                continue;
+            }
+
             if (input.Equals("r", StringComparison.OrdinalIgnoreCase))
             {
                 session = new GameSession(quest);
@@ -66,6 +72,22 @@ internal static class ConsoleMenu
         }
     }
 
+    private static void ShowHistory(GameSession session)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Журнал прохождения");
+        if (session.History.Count == 0)
+            Console.WriteLine("Пока нет ходов.");
+
+        int number = 1;
+        foreach (var turn in session.History)
+        {
+            var scene = session.Quest.Scenes[turn.From];
+            string text = scene.Choices.First(choice => choice.Id == turn.ChoiceId).Text;
+            Console.WriteLine($"{number++}. {text} ({turn.From} → {turn.To}) · {turn.HpAfter} HP");
+        }
+    }
+
     private static string Describe(IReadOnlySet<string> values) =>
         values.Count == 0 ? "нет" : string.Join(", ", values.Order(StringComparer.Ordinal));
 
@@ -84,7 +106,7 @@ internal static class ConsoleMenu
         Console.WriteLine(session.CurrentScene.Text);
         if (session.Status == GameStatus.Completed)
         {
-            Console.WriteLine("Конец истории.");
+            Console.WriteLine($"Конец истории. Финал «{session.SceneId}».");
             return false;
         }
 
