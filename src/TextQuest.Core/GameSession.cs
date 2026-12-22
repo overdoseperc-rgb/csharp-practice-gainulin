@@ -11,6 +11,7 @@ public sealed class GameSession
 {
     private readonly HashSet<string> items;
     private readonly HashSet<string> flags;
+    private readonly List<Turn> history = [];
 
     public GameSession(Quest quest)
     {
@@ -21,6 +22,7 @@ public sealed class GameSession
         flags = new HashSet<string>(quest.Flags, StringComparer.Ordinal);
         Items = items.AsReadOnly();
         Flags = flags.AsReadOnly();
+        History = history.AsReadOnly();
     }
 
     public Quest Quest { get; }
@@ -29,6 +31,8 @@ public sealed class GameSession
     public int Hp { get; private set; }
     public IReadOnlySet<string> Items { get; }
     public IReadOnlySet<string> Flags { get; }
+    public IReadOnlyList<Turn> History { get; }
+
     public GameStatus Status => Hp switch
     {
         0 => GameStatus.Dead,
@@ -58,9 +62,11 @@ public sealed class GameSession
         if (BlockReason(choice) is string reason)
             throw new ChoiceException(reason);
 
+        string from = SceneId;
         if (choice.Effect is { } effect)
             Apply(effect);
         SceneId = choice.To;
+        history.Add(new Turn(from, choice.Id, SceneId, Hp));
     }
 
     private string? BlockReason(Choice choice)
