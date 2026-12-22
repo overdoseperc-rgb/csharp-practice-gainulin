@@ -6,7 +6,9 @@ internal static class ConsoleMenu
 {
     public static void Run()
     {
-        var loader = new QuestLoader(new FileStorage());
+        var storage = new FileStorage();
+        var loader = new QuestLoader(storage);
+        var saves = new SaveService(storage);
         Console.WriteLine("Движок текстовых квестов");
         while (true)
         {
@@ -17,7 +19,7 @@ internal static class ConsoleMenu
 
             try
             {
-                Play(loader.Load(path));
+                Play(loader.Load(path), saves);
             }
             catch (QuestFormatException ex)
             {
@@ -31,7 +33,7 @@ internal static class ConsoleMenu
         }
     }
 
-    private static void Play(Quest quest)
+    private static void Play(Quest quest, SaveService saves)
     {
         var session = new GameSession(quest);
         while (true)
@@ -39,20 +41,24 @@ internal static class ConsoleMenu
             bool hasMoves = ShowScene(session);
             if (hasMoves)
                 Console.Write("Номер действия, ");
-            Console.Write("H — журнал, R — начать заново, Enter — к выбору файла > ");
+            Console.Write("H — журнал, S — сохранить, L — загрузить, R — заново, Enter — к файлам > ");
             string? input = Console.ReadLine()?.Trim();
             if (string.IsNullOrEmpty(input))
                 return;
-            if (input.Equals("h", StringComparison.OrdinalIgnoreCase))
-            {
-                ShowHistory(session);
-                continue;
-            }
 
-            if (input.Equals("r", StringComparison.OrdinalIgnoreCase))
+            string command = input.ToUpperInvariant();
+            switch (command)
             {
-                session = new GameSession(quest);
-                continue;
+                case "H":
+                    ShowHistory(session);
+                    continue;
+                case "R":
+                    session = new GameSession(quest);
+                    continue;
+                case "S":
+                case "L":
+                    session = UseSlot(saves, session, saving: command == "S");
+                    continue;
             }
 
             if (!int.TryParse(input, out int number))
@@ -70,6 +76,52 @@ internal static class ConsoleMenu
                 Console.WriteLine(ex.Message);
             }
         }
+    }
+
+    private static GameSession UseSlot(SaveService saves, GameSession session, bool saving)
+    {
+        Console.Write("Имя слота (Enter — отмена) > ");
+        string? name = Console.ReadLine()?.Trim();
+        if (string.IsNullOrEmpty(name))
+            return session;
+        if (name.Length > 40 || name.Any(c => !char.IsLetterOrDigit(c) && c != '-' && c != '_'))
+        {
+            Console.WriteLine("В имени слота допустимы буквы, цифры, дефис и подчёркивание. Максимум 40 символов.");
+            return session;
+        }
+
+        string path = Path.Combine("saves", $"slot-{name}.json");
+        try
+        {
+            if (!saving)
+            {
+                var restored = saves.Load(session.Quest, path);
+                Console.WriteLine($"Партия загружена из слота «{name}».");
+                return restored;
+            }
+
+            if (File.Exists(path))
+            {
+                Console.Write($"Заменить сохранение «{name}»? Введите «да» или Y > ");
+                if (Console.ReadLine()?.Trim().ToUpperInvariant() is not ("ДА" or "Y"))
+                {
+                    Console.WriteLine("Сохранение отменено.");
+                    return session;
+                }
+            }
+
+            saves.Save(session, path);
+            Console.WriteLine($"Партия сохранена в {path}.");
+        }
+        catch (SaveException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine(saving ? "Не удалось записать сохранение." : "Слот не найден или недоступен.");
+        }
+        return session;
     }
 
     private static void ShowHistory(GameSession session)
@@ -119,7 +171,7 @@ internal static class ConsoleMenu
 
         if (choices.Any(choice => choice.Available))
             return true;
-        Console.WriteLine("Все действия закрыты. Начните заново или выберите другой файл.");
+        Console.WriteLine("Все действия закрыты. Загрузите сохранение или начните заново.");
         return false;
     }
 }
