@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 .env
 *.env
 secrets.json
+
+# Локальные сохранения игры
+saves/
