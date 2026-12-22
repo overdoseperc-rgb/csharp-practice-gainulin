@@ -29,11 +29,21 @@ public sealed class GameSession
     public int Hp { get; private set; }
     public IReadOnlySet<string> Items { get; }
     public IReadOnlySet<string> Flags { get; }
-    public GameStatus Status => CurrentScene.Ending ? GameStatus.Completed : GameStatus.Playing;
+    public GameStatus Status => Hp switch
+    {
+        0 => GameStatus.Dead,
+        _ when CurrentScene.Ending => GameStatus.Completed,
+        _ => GameStatus.Playing
+    };
 
-    public IReadOnlyList<MenuChoice> GetChoices() =>
-        CurrentScene.Choices.Select((choice, index) =>
+    public IReadOnlyList<MenuChoice> GetChoices()
+    {
+        if (Status != GameStatus.Playing)
+            return [];
+
+        return CurrentScene.Choices.Select((choice, index) =>
             new MenuChoice(index + 1, choice.Id, choice.Text, BlockReason(choice))).ToArray();
+    }
 
     public void Choose(int number)
     {
@@ -48,16 +58,31 @@ public sealed class GameSession
         if (BlockReason(choice) is string reason)
             throw new ChoiceException(reason);
 
+        if (choice.Effect is { } effect)
+            Apply(effect);
         SceneId = choice.To;
     }
 
     private string? BlockReason(Choice choice)
     {
         if (choice.When?.BlockReason(this) is string reason)
-            return reason;
+            return choice.LockedText ?? reason;
         if (choice.Effect?.Take is string item && !items.Contains(item))
-            return $"Нужен предмет «{item}».";
-        return choice.Effect is null ? null : "Эффект этого действия пока не поддерживается.";
+            return choice.LockedText ?? $"Нужен предмет «{item}».";
+        return null;
+    }
+
+    private void Apply(Effect effect)
+    {
+        if (effect.Take is string spent)
+            items.Remove(spent);
+        if (effect.Give is string received)
+            items.Add(received);
+        if (effect.Set is string flag)
+            flags.Add(flag);
+
+        // Приводим к long до сложения, чтобы большой бонус не превратился в урон.
+        Hp = (int)Math.Clamp((long)Hp + effect.Hp, 0, 100);
     }
 }
 

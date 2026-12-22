@@ -66,10 +66,21 @@ internal static class ConsoleMenu
         }
     }
 
+    private static string Describe(IReadOnlySet<string> values) =>
+        values.Count == 0 ? "нет" : string.Join(", ", values.Order(StringComparer.Ordinal));
+
     private static bool ShowScene(GameSession session)
     {
         Console.WriteLine();
         Console.WriteLine($"{session.Quest.Title} · {session.Hp} HP");
+        Console.WriteLine($"Инвентарь — {Describe(session.Items)}");
+        Console.WriteLine($"Флаги — {Describe(session.Flags)}");
+        if (session.Status == GameStatus.Dead)
+        {
+            Console.WriteLine("Герой погиб. Партия завершена.");
+            return false;
+        }
+
         Console.WriteLine(session.CurrentScene.Text);
         if (session.Status == GameStatus.Completed)
         {
